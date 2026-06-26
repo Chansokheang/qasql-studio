@@ -11,6 +11,7 @@ import {
   Box,
   ChevronRight,
   Database,
+  DatabaseZap,
   Eye,
   Folder,
   FunctionSquare,
@@ -19,12 +20,12 @@ import {
   Plus,
   Settings2,
   Table2,
-  Users,
 } from "lucide-react";
 import { api } from "@/api/client";
 import type { ChatSession, Project, TreeData } from "@/types";
 import { cn } from "@/lib/utils";
 import { SETTINGS_CATEGORIES } from "@/components/settings-categories";
+import { PostgresIcon, SqliteIcon } from "@/components/engine-icons";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -46,9 +47,11 @@ import {
 } from "@/components/ui/sidebar";
 import { USE_MOCK } from "@/api/client";
 
-// Filled-charcoal active chip for top-level items (matches the reference's black).
-const ACTIVE_TOP =
-  "data-active:bg-foreground! data-active:text-background! data-active:hover:bg-foreground! data-active:hover:text-background!";
+// Selected nav item — a lighter DataGrip-style highlight (accent fill + a teal
+// left indicator) instead of a heavy black chip.
+const ACTIVE_ITEM =
+  "relative data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground " +
+  "data-active:before:absolute data-active:before:inset-y-1.5 data-active:before:left-0 data-active:before:w-0.5 data-active:before:rounded-full data-active:before:bg-primary";
 
 // Colored initial badges for databases (like the F / P team badges in the ref).
 const BADGE_COLORS = [
@@ -121,7 +124,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className={ACTIVE_TOP}
+                  className={ACTIVE_ITEM}
                   isActive={pathname.startsWith("/analysis")}
                   tooltip="Analysis"
                   render={<Link to="/analysis" />}
@@ -166,12 +169,12 @@ export function AppSidebar() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className={ACTIVE_TOP}
+                  className={ACTIVE_ITEM}
                   isActive={pathname === "/databases"}
                   tooltip="All databases"
                   render={<Link to="/databases" />}
                 >
-                  <Users />
+                  <DatabaseZap />
                   <span>All databases</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -235,7 +238,7 @@ function ExpandableItem({ label, icon, to, active, defaultOpen, children }: Expa
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        className={ACTIVE_TOP}
+        className={ACTIVE_ITEM}
         isActive={active}
         tooltip={label}
         render={<Link to={to} />}
@@ -246,7 +249,6 @@ function ExpandableItem({ label, icon, to, active, defaultOpen, children }: Expa
       <SidebarMenuAction
         aria-label={`Toggle ${label}`}
         onClick={() => setOpen((o) => !o)}
-        className="data-active:text-background!"
       >
         <ChevronRight className={cn("transition-transform", open && "rotate-90")} />
       </SidebarMenuAction>
@@ -281,22 +283,32 @@ function DatabaseNode({ project }: { project: Project }) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        className={ACTIVE_TOP}
+        className={ACTIVE_ITEM}
         isActive={browsing}
         tooltip={project.name}
         onClick={() => setOpen((o) => !o)}
       >
-        <span
-          className={cn(
-            "flex size-5 items-center justify-center rounded-md text-[11px] font-semibold",
-            badgeClass(project.id),
-          )}
-        >
-          {project.name.charAt(0).toUpperCase()}
-        </span>
+        {project.db_type === "postgresql" || project.db_type === "sqlite" ? (
+          <span className="flex size-5 items-center justify-center rounded-md bg-white ring-1 ring-black/5">
+            {project.db_type === "postgresql" ? (
+              <PostgresIcon className="size-3.5" />
+            ) : (
+              <SqliteIcon className="size-3.5" />
+            )}
+          </span>
+        ) : (
+          <span
+            className={cn(
+              "flex size-5 items-center justify-center rounded-md text-[11px] font-semibold",
+              badgeClass(project.id),
+            )}
+          >
+            {project.name.charAt(0).toUpperCase()}
+          </span>
+        )}
         <span>{project.name}</span>
         {project.db_type === "postgresql" && (
-          <Lock className="size-3.5 text-sidebar-foreground/40 group-data-active/menu-button:text-background" />
+          <Lock className="size-3.5 text-sidebar-foreground/40" />
         )}
         <ChevronRight className={cn("ml-auto transition-transform", open && "rotate-90")} />
       </SidebarMenuButton>

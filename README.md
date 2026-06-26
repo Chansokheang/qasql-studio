@@ -74,21 +74,6 @@ extract **indexes, views, or functions**, which the sidebar needs. Plan: add
 (SQLite: `PRAGMA index_list`/`index_info`, `sqlite_master WHERE type='view'`;
 Postgres: `pg_indexes`, `information_schema.views`, `information_schema.routines`).
 Until then the backend's `schema.py` returns empty lists for those sections.
-
----
-
-## Roadmap
-
-- [ ] **M1 — Local schema browser:** connect SQLite/Postgres, browse
-      tables/columns/keys + sample rows in the React UI.
-- [ ] **M2 — Indexes/views/functions:** extend SDK connectors + sidebar tree.
-- [ ] **M3 — NL→SQL:** query box → `QASQLEngine.query()` → results grid, with
-      local Ollama.
-- [ ] **M4 — Subscription seam:** hosted Claude proxy provider + credit metering
-      + auth (lift from `qasql-api`).
-- [ ] **M5 — Packaging:** one-command run (`docker-compose` and/or a `studio`
-      console script), docs.
-
 ---
 
 ## Running (scaffold)
