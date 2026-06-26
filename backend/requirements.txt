@@ -1,0 +1,13 @@
+# QA-SQL Studio backend
+# The local NL-to-SQL engine (schema extraction, candidate generation, judge).
+# Installed from the sibling SDK during development:  pip install -e ../../qasql-sdk
+qasql>=1.0.4
+
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+sqlalchemy>=2.0.0
+
+# Optional DB drivers (Postgres support for v1)
+psycopg2-binary>=2.9.0

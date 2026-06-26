@@ -1,0 +1,87 @@
+# ===========================================================================
+# QA-SQL Studio — .gitignore (backend + frontend)
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Backend (Python)
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+*.egg
+.installed.cfg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Testing / coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.cache/
+
+# ---------------------------------------------------------------------------
+# Studio local data (project metadata + per-project engine output)
+# ---------------------------------------------------------------------------
+studio_data/
+backend/studio_data/
+qasql_output/
+
+# ---------------------------------------------------------------------------
+# Frontend (Node / Vite / TypeScript)
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+build/
+*.local
+
+# Vite / TypeScript build artifacts
+*.tsbuildinfo
+vite.config.d.ts
+vite.config.js
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Editors / IDE
+# ---------------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ---------------------------------------------------------------------------
+# OS
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
