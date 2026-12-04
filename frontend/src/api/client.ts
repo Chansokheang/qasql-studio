@@ -32,7 +32,18 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
       { cause: err },
     );
   }
-  const text = await res.text().catch(() => "");
+  let text: string;
+  try {
+    text = await res.text();
+  } catch (err) {
+    // A failed read matters when the call succeeded; for an error reply we have the status anyway.
+    if (res.ok) {
+      throw Object.assign(new Error("The server's reply couldn't be read. Please try again."), {
+        cause: err,
+      });
+    }
+    text = "";
+  }
   if (!res.ok) {
     // Prefer the server's own message (FastAPI sends {"detail": "..."}).
     let detail = "";
@@ -50,7 +61,11 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
           : `The request failed (error ${res.status}).`),
     );
   }
-  if (res.status === 204 || !text.trim()) return undefined as T; // empty reply, e.g. after a delete
+  if (res.status === 204 || !text.trim()) {
+    // Only a delete is expected to reply with nothing; anywhere else the page needs data.
+    if (init?.method === "DELETE") return undefined as T;
+    throw new Error("The server sent an empty reply. Please try again.");
+  }
   try {
     return JSON.parse(text) as T;
   } catch (err) {
