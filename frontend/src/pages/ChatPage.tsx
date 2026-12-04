@@ -28,6 +28,9 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [title, setTitle] = useState("New chat");
   const [input, setInput] = useState("");
+  const [loadingChat, setLoadingChat] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [chatAttempt, setChatAttempt] = useState(0); // bumped by "Try again"
   const [generating, setGenerating] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [edited, setEdited] = useState<Record<string, string>>({});
@@ -44,20 +47,36 @@ export default function ChatPage() {
 
   // Load the thread when a session is open; reset for a fresh chat.
   useEffect(() => {
+    setMessages([]);
+    setChatError(null);
     if (!sessionId) {
-      setMessages([]);
       setTitle("New chat");
+      setLoadingChat(false);
       return;
     }
+    let stale = false; // ignore an older chat's answer that arrives late
+    setLoadingChat(true);
     api
       .getMessages(sessionId)
-      .then(setMessages)
-      .catch((err) => toast.error(`Couldn't load this chat. ${err.message}`));
+      .then((m) => {
+        if (!stale) setMessages(m);
+      })
+      .catch((err) => {
+        if (!stale) setChatError(err instanceof Error ? err.message : "Something went wrong.");
+      })
+      .finally(() => {
+        if (!stale) setLoadingChat(false);
+      });
     api
       .getSession(sessionId)
-      .then((s) => setTitle(s.title))
+      .then((s) => {
+        if (!stale) setTitle(s.title);
+      })
       .catch(() => undefined);
-  }, [sessionId]);
+    return () => {
+      stale = true;
+    };
+  }, [sessionId, chatAttempt]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -241,6 +260,17 @@ export default function ChatPage() {
               </div>
             )}
             <div ref={bottomRef} />
+          </div>
+        ) : loadingChat ? (
+          <div className="flex h-full items-center justify-center gap-2 px-5 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Loading chat…
+          </div>
+        ) : chatError ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-5 text-center text-sm">
+            <p className="text-destructive">Couldn't load this chat. {chatError}</p>
+            <Button variant="outline" size="sm" onClick={() => setChatAttempt((a) => a + 1)}>
+              Try again
+            </Button>
           </div>
         ) : (
           <div className="flex h-full items-center justify-center px-5 text-center text-sm text-muted-foreground">
