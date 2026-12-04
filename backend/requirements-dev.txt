@@ -1,0 +1,8 @@
+# Development and CI tools (tests and lint). Install with:
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+
+pytest>=8.0.0
+# FastAPI's TestClient needs httpx.
+httpx>=0.27.0
+ruff>=0.6.0
