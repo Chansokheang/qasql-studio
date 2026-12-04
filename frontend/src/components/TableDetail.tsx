@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { KeyRound, Link2, Table2 } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "@/api/client";
 import type { ExecuteResult, TableDetail } from "@/types";
 import ResultsGrid from "./ResultsGrid";
@@ -29,7 +30,10 @@ export default function TableDetailView({ projectId, table }: Props) {
     setDetail(null);
     setRows(null);
     setTab("data");
-    api.getTableDetail(projectId, table).then(setDetail).catch(() => undefined);
+    api
+      .getTableDetail(projectId, table)
+      .then(setDetail)
+      .catch((err) => toast.error(`Couldn't load table "${table}". ${err.message}`));
   }, [projectId, table]);
 
   useEffect(() => {
