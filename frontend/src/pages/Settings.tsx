@@ -118,16 +118,46 @@ function LlmSettings() {
 
 function ConnectionSettings() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0); // bumped by "Try again"
   useEffect(() => {
-    api.listProjects().then(setProjects).catch(() => undefined);
-  }, []);
+    let stale = false;
+    setLoading(true);
+    setLoadError(null);
+    api
+      .listProjects()
+      .then((list) => {
+        if (!stale) setProjects(list);
+      })
+      .catch((err) => {
+        if (!stale) setLoadError(err instanceof Error ? err.message : "Something went wrong.");
+      })
+      .finally(() => {
+        if (!stale) setLoading(false);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [attempt]);
   return (
     <>
       <SectionHeader title="Connections" description="Databases connected to this workspace." />
       <Card>
         <CardContent className="divide-y pt-2">
-          {projects.length === 0 && (
-            <p className="py-4 text-sm text-muted-foreground">No databases connected yet.</p>
+          {loading ? (
+            <p className="py-4 text-sm text-muted-foreground">Loading…</p>
+          ) : loadError ? (
+            <div className="space-y-2 py-4">
+              <p className="text-sm text-destructive">Couldn't load your databases. {loadError}</p>
+              <Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            projects.length === 0 && (
+              <p className="py-4 text-sm text-muted-foreground">No databases connected yet.</p>
+            )
           )}
           {projects.map((p) => (
             <div key={p.id} className="flex items-center justify-between py-3">
