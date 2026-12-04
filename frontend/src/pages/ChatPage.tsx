@@ -49,7 +49,10 @@ export default function ChatPage() {
       setTitle("New chat");
       return;
     }
-    api.getMessages(sessionId).then(setMessages).catch(() => undefined);
+    api
+      .getMessages(sessionId)
+      .then(setMessages)
+      .catch((err) => toast.error(`Couldn't load this chat. ${err.message}`));
     api
       .getSession(sessionId)
       .then((s) => setTitle(s.title))
