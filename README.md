@@ -53,6 +53,7 @@ qasql-studio/
   query history, and per-project LLM config. We deliberately start `qasql-studio`
   as a **simpler local server** and lift pieces from `qasql-api` (auth, billing
   seam) when we build the subscription tier, rather than forking the whole thing.
+- **Run it:** from `backend/`, run `uvicorn app.main:app --reload --port 8500`.
 
 ### Frontend
 - **Stack:** React + Vite + TypeScript.
