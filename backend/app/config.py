@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8500
 
-    # Browser origins allowed to call the API (the Vite dev server by default)
+    # Browser origins allowed to call the API (the Vite dev server by default).
+    # Can be set with the STUDIO_CORS_ORIGINS environment variable (a JSON list).
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # Tier: "local" uses a local LLM (Ollama); "subscription" routes LLM calls
