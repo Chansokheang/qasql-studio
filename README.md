@@ -35,10 +35,10 @@ qasql-studio/
 │   ├── app/
 │   │   ├── main.py         App factory + router registration + health
 │   │   ├── config.py       Settings (tier, ports, hosted-proxy URL, secrets)
-│   │   ├── projects.py     Create/list/connect projects (local store)
-│   │   ├── schema.py        Schema browser endpoints (tables/indexes/views/functions/detail)
-│   │   ├── query.py         NL→SQL + execute endpoints (wraps QASQLEngine)
-│   │   └── store.py         Lightweight local persistence (SQLite via SQLAlchemy)
+│   │   └── routers/
+│   │       ├── projects.py     Create/list/connect projects (local store)
+│   │       ├── schema.py        Schema browser endpoints (tables/indexes/views/functions/detail)
+│   │       └── query.py         NL→SQL + execute endpoints (wraps QASQLEngine)
 │   └── requirements.txt
 ├── frontend/           React + Vite + TypeScript (DataGrip-style UI)
 │   └── README.md           How to scaffold + intended views
