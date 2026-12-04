@@ -41,6 +41,10 @@ export default function Workbench() {
   const active = tabs.find((t) => t.id === activeId) ?? null;
 
   useEffect(() => {
+    // A different database: drop the previous database's name and open tabs.
+    setProject(null);
+    setTabs([]);
+    setActiveId(null);
     if (!Number.isFinite(id)) return;
     api.getProject(id).then(setProject).catch(() => undefined);
   }, [id]);
@@ -58,7 +62,7 @@ export default function Workbench() {
 
   useEffect(() => {
     if (table) openTable(table);
-  }, [table, openTable]);
+  }, [table, openTable, id]);
 
   // Run from the console → open/update the result tab and focus it.
   const runQuery = useCallback(
