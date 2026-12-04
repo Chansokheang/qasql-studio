@@ -36,12 +36,29 @@ export default function ProjectsHome() {
   const [showInstruction, setShowInstruction] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const [loadingProjects, setLoadingProjects] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0); // bumped by "Try again"
+
   useEffect(() => {
+    let stale = false;
+    setLoadingProjects(true);
+    setLoadError(null);
     api
       .listProjects()
-      .then(setProjects)
-      .catch((err) => toast.error(`Couldn't load your databases. ${err.message}`));
-  }, []);
+      .then((list) => {
+        if (!stale) setProjects(list);
+      })
+      .catch((err) => {
+        if (!stale) setLoadError(err instanceof Error ? err.message : "Something went wrong.");
+      })
+      .finally(() => {
+        if (!stale) setLoadingProjects(false);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [loadAttempt]);
 
   function pickProvider(p: LlmProvider) {
     setLlmProvider(p);
@@ -303,8 +320,21 @@ export default function ProjectsHome() {
         {/* Recent projects */}
         <div className="space-y-3 lg:col-span-2">
           <h2 className="text-sm font-medium text-muted-foreground">Recent projects</h2>
-          {projects.length === 0 && (
-            <p className="text-sm text-muted-foreground">No projects yet.</p>
+          {loadingProjects ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : loadError ? (
+            <div className="space-y-2">
+              <p className="text-sm text-destructive">
+                Couldn't load your databases. {loadError}
+              </p>
+              <Button type="button" variant="outline" size="sm" onClick={() => setLoadAttempt((a) => a + 1)}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            projects.length === 0 && (
+              <p className="text-sm text-muted-foreground">No projects yet.</p>
+            )
           )}
           <div className="space-y-3">
             {projects.map((p) => (
