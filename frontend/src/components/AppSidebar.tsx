@@ -268,6 +268,8 @@ function DatabaseNode({ project }: { project: Project }) {
 
   const [open, setOpen] = useState(browsing);
   const [tree, setTree] = useState<TreeData | null>(null);
+  const [treeError, setTreeError] = useState(false);
+  const [treeAttempt, setTreeAttempt] = useState(0); // bumped by "Try again"
   const schemaName = project.db_type === "postgresql" ? "public" : "main";
 
   // Open this connection automatically when its workbench is in view.
@@ -277,8 +279,21 @@ function DatabaseNode({ project }: { project: Project }) {
 
   // Lazy-load the schema the first time the node is open.
   useEffect(() => {
-    if (open && !tree) api.getTree(project.id).then(setTree).catch(() => undefined);
-  }, [open, tree, project.id]);
+    if (!open || tree) return;
+    let stale = false;
+    setTreeError(false);
+    api
+      .getTree(project.id)
+      .then((t) => {
+        if (!stale) setTree(t);
+      })
+      .catch(() => {
+        if (!stale) setTreeError(true);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [open, tree, project.id, treeAttempt]);
 
   return (
     <SidebarMenuItem>
@@ -321,6 +336,13 @@ function DatabaseNode({ project }: { project: Project }) {
               schemaName={schemaName}
               selectedTable={browsing ? selectedTable : null}
               onSelectTable={(t) => navigate(`/databases/${project.id}?table=${encodeURIComponent(t)}`)}
+            />
+          ) : treeError ? (
+            <TreeRow
+              depth={1}
+              icon={<span className="size-4" />}
+              label="Couldn't load tables. Try again"
+              onClick={() => setTreeAttempt((a) => a + 1)}
             />
           ) : (
             <TreeRow depth={1} icon={<span className="size-4" />} label="Loading…" muted />
