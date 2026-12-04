@@ -37,7 +37,10 @@ export default function ProjectsHome() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api.listProjects().then(setProjects).catch(() => undefined);
+    api
+      .listProjects()
+      .then(setProjects)
+      .catch((err) => toast.error(`Couldn't load your databases. ${err.message}`));
   }, []);
 
   function pickProvider(p: LlmProvider) {
