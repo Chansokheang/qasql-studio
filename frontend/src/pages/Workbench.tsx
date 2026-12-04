@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { MessageSquare, PanelBottom, SquareTerminal, Table2, TableProperties, X } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "@/api/client";
 import type { ExecuteResult, Project } from "@/types";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,8 @@ export default function Workbench() {
         setTabs((prev) =>
           prev.map((t) => (t.id === RESULT_TAB_ID && t.kind === "result" ? { ...t, result: rows } : t)),
         );
-      } catch {
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "The query failed.");
         setTabs((prev) =>
           prev.map((t) => (t.id === RESULT_TAB_ID && t.kind === "result" ? { ...t, error: true } : t)),
         );
