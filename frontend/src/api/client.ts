@@ -24,14 +24,40 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json" },
       ...init,
     });
-  } catch {
-    throw new Error("Can't reach the server. Check that it is running and try again.");
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    // Keep the original error as `cause` (the ES2020 lib has no ErrorOptions type).
+    throw Object.assign(
+      new Error("Can't reach the server. Check that it is running and try again."),
+      { cause: err },
+    );
   }
+  const text = await res.text().catch(() => "");
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`);
+    // Prefer the server's own message (FastAPI sends {"detail": "..."}).
+    let detail = "";
+    try {
+      const body = JSON.parse(text);
+      if (typeof body?.detail === "string") detail = body.detail;
+      else if (typeof body?.message === "string") detail = body.message;
+    } catch {
+      /* not JSON: fall back to the plain sentence below */
+    }
+    throw new Error(
+      detail ||
+        (res.status >= 500
+          ? "The server ran into a problem. Please try again."
+          : `The request failed (error ${res.status}).`),
+    );
   }
-  return (await res.json()) as T;
+  if (res.status === 204 || !text.trim()) return undefined as T; // empty reply, e.g. after a delete
+  try {
+    return JSON.parse(text) as T;
+  } catch (err) {
+    throw Object.assign(new Error("The server sent a reply the app couldn't read."), {
+      cause: err,
+    });
+  }
 }
 
 export const api = {
