@@ -18,10 +18,15 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8500/api";
 export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? "true") !== "false";
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...init,
+    });
+  } catch {
+    throw new Error("Can't reach the server. Check that it is running and try again.");
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     throw new Error(`${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`);
