@@ -46,7 +46,16 @@ export default function Workbench() {
     setTabs([]);
     setActiveId(null);
     if (!Number.isFinite(id)) return;
-    api.getProject(id).then(setProject).catch(() => undefined);
+    let stale = false; // ignore the previous database's name if it arrives late
+    api
+      .getProject(id)
+      .then((p) => {
+        if (!stale) setProject(p);
+      })
+      .catch(() => undefined);
+    return () => {
+      stale = true;
+    };
   }, [id]);
 
   // Open (or focus) a table tab whenever a table is selected in the sidebar.
@@ -208,7 +217,7 @@ export default function Workbench() {
             <div className="mx-auto h-0.5 w-8 translate-y-0.5 rounded-full bg-muted-foreground/30 group-hover:bg-primary/60" />
           </div>
           <div className="shrink-0 overflow-hidden" style={{ height: dockHeight }}>
-            <WorkbenchDock projectId={id} onRun={runQuery} />
+            <WorkbenchDock key={id} projectId={id} onRun={runQuery} />
           </div>
         </>
       )}
