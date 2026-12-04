@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8500
 
+    # Browser origins allowed to call the API (the Vite dev server by default)
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
     # Tier: "local" uses a local LLM (Ollama); "subscription" routes LLM calls
     # to the hosted Claude proxy (see proxy_url). DB always stays local.
     tier: Literal["local", "subscription"] = "local"
