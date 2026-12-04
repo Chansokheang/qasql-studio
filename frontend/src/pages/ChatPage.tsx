@@ -35,6 +35,11 @@ export default function ChatPage() {
   const [runningId, setRunningId] = useState<string | null>(null);
   const [edited, setEdited] = useState<Record<string, string>>({});
   const bottomRef = useRef<HTMLDivElement>(null);
+  // Which chat is open right now (read after an await, when `sessionId` may be out of date).
+  const currentSession = useRef(sessionId);
+  currentSession.current = sessionId;
+  // An open chat that is still loading or failed to load can't take a question yet.
+  const chatNotReady = !!sessionId && (loadingChat || chatError !== null);
 
   const projectName = useMemo(
     () => projects.find((p) => p.id === activeProject)?.name ?? null,
@@ -88,11 +93,12 @@ export default function ChatPage() {
 
   async function handleSend() {
     const question = input.trim();
-    if (!question || generating) return;
+    if (!question || generating || chatNotReady) return;
     if (!activeProject) {
       toast.error("Choose a database first.");
       return;
     }
+    const sentFrom = sessionId; // the chat this question belongs to
     setInput("");
     setGenerating(true);
     try {
@@ -101,7 +107,10 @@ export default function ChatPage() {
         const session = await api.createSession(activeProject, question);
         await api.sendChat(session.id, question);
         window.dispatchEvent(new Event("qasql:sessions"));
-        navigate(`/chat/${session.id}?project=${activeProject}`);
+        // Only open it if the person is still on the fresh chat.
+        if (currentSession.current === sentFrom) {
+          navigate(`/chat/${session.id}?project=${activeProject}`);
+        }
         return;
       }
       const tempId = `temp-${Date.now()}`;
@@ -110,8 +119,11 @@ export default function ChatPage() {
         { id: tempId, role: "user", created_at: new Date().toISOString(), text: question },
       ]);
       const [userMsg, assistantMsg] = await api.sendChat(sessionId, question);
-      setMessages((prev) => [...prev.filter((m) => m.id !== tempId), userMsg, assistantMsg]);
       window.dispatchEvent(new Event("qasql:sessions"));
+      // The answer belongs to the chat it was sent from; skip it if another chat is open now.
+      if (currentSession.current === sentFrom) {
+        setMessages((prev) => [...prev.filter((m) => m.id !== tempId), userMsg, assistantMsg]);
+      }
     } catch (err) {
       toast.error(String(err));
     } finally {
@@ -295,7 +307,7 @@ export default function ChatPage() {
             size="icon"
             aria-label="Send"
             onClick={handleSend}
-            disabled={!input.trim() || generating}
+            disabled={!input.trim() || generating || chatNotReady}
           >
             {generating ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
           </Button>
